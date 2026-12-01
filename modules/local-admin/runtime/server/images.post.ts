@@ -137,7 +137,7 @@ async function convert(data: Buffer, filename: string) {
     throw createError({
       statusCode: 503,
       statusMessage:
-        "hisa-compress に接続できません。npm run dev:admin で起動しているか確認してください",
+        "hisa-compress に接続できません。npm run dev のログを確認してください",
     });
   }
   if (!res.ok) {

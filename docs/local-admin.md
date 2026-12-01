@@ -62,11 +62,13 @@ Cloudflare R2 にアップロード … https://images.worldwidehisa.net/article
 
 ### 準備（最初の 1 回だけ）
 
-1. hisa-compress のリポジトリで Docker イメージを作る
+1. hisa-compress のリポジトリを、ブログのリポジトリの**隣に** clone する（Docker イメージは `npm run dev` が自動で作ります）
 
-   ```bash
-   cd ../hisa-compress
-   docker build -t hisa-compress .
+   ```text
+   ~/dev/
+   ├── worldwidehisa.github.io/   ← ブログ
+   ├── wwh-blog-content/          ← 記事
+   └── hisa-compress/             ← 画像の変換ツール
    ```
 
 2. Cloudflare のダッシュボードで R2 の API トークンを作る
@@ -82,22 +84,34 @@ Cloudflare R2 にアップロード … https://images.worldwidehisa.net/article
    R2_PUBLIC_URL=https://images.worldwidehisa.net
    ```
 
-### 起動
+### 起動と停止
 
 ```bash
-npm run dev:admin
+npm run dev
 ```
 
-`npm run dev:admin` は、hisa-compress のコンテナを起動してから（すでに動いていれば何もしない）`nuxt dev` を起動します。
-画像を使わないときは、これまでどおり `npm run dev` でも構いません（その場合、画像の欄に「hisa-compress が起動していません」と出ます）。
+これだけで、記事の編集画面と一緒に hisa-compress（Docker）も起動します。止めるときは `Ctrl+C` で、hisa-compress のコンテナも一緒に止まって消えます。
 
 | 状況 | 動き |
 | --- | --- |
-| `hisa-compress` という名前のコンテナがある | `docker start hisa-compress` で起動 |
-| コンテナが無い | `docker run -d --name hisa-compress -p 127.0.0.1:8000:8000 hisa-compress` で作って起動 |
-| Docker が無い・イメージが無い | 案内を表示して、管理画面だけ起動 |
+| いつも | ブログの隣の `hisa-compress/` から `docker build` して最新のソースに合わせる（変更が無ければ数秒。**初回だけ数分**） |
+| 起動 | `docker run --rm --init --memory 1g -p 127.0.0.1:8000:8000 hisa-compress`（このパソコンからだけ使える。メモリは 1GB まで） |
+| `npm run dev` を止めた（`Ctrl+C`・ターミナルを閉じた） | 自分で起動したコンテナを消す |
+| 強制終了などでコンテナが残っていた | 次の `npm run dev` がそれを使い、止めるときに消す |
+| 手で起動していた hisa-compress がある | それを使う。止めるときも触らない |
+| Docker が動いていない | 案内を出して、記事の編集だけできる状態で起動 |
 
-hisa-compress を別のポートで動かすときは、`.env` に `HISA_COMPRESS_URL=http://localhost:8001` のように書きます。
+- 開発サーバーの起動は待たせません。イメージを作っているあいだも記事は書けます（画像の欄に「起動していません」と出ているあいだは、ターミナルのログを見てください）
+- **WSL2 に Docker CE を入れている場合**: WSL を立ち上げ直したあとは Docker が止まっていることがあります。`npm run dev` のログに案内が出たら `sudo service docker start` を実行してから、もう一度 `npm run dev` してください
+- コンテナを止めるのは、WSL2 が使ったメモリを Windows になかなか返さない癖への対策でもあります
+
+設定（`.env`、どれも書かなくて構いません）
+
+| 名前 | 既定 | 意味 |
+| --- | --- | --- |
+| `HISA_COMPRESS_URL` | `http://localhost:8000` | hisa-compress の URL。ポートを変えるとき |
+| `HISA_COMPRESS_DIR` | `../hisa-compress` | hisa-compress のリポジトリの場所 |
+| `HISA_COMPRESS_AUTOSTART` | （自動で起動する） | `false` にすると、`npm run dev` で hisa-compress を起動しない |
 
 ### 画像の URL のルール
 

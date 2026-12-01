@@ -6,6 +6,7 @@ import {
   defineNuxtModule,
   extendPages,
 } from "@nuxt/kit";
+import { setupConverter } from "./converter";
 
 /**
  * ローカル管理画面（記事一覧・エディタ・ライブプレビュー）
@@ -94,6 +95,18 @@ export default defineNuxtModule({
           .flatMap((mod) => [...mod.importers])
           .filter((mod) => mod.file?.endsWith(".css"));
       },
+    });
+
+    // 画像の変換に使う hisa-compress（Docker）を、開発サーバーと一緒に起動・停止する
+    setupConverter(nuxt);
+
+    // 起動したら管理画面の URL を表示する
+    nuxt.hook("listen", (_server, listener) => {
+      // biome-ignore lint/suspicious/noExplicitAny: listener の型は h3 / listhen のもの
+      const url = (listener as any)?.url as string | undefined;
+      if (url) {
+        console.log(`  ➜ 記事の管理画面: ${url.replace(/\/+$/, "")}/_admin`);
+      }
     });
 
     // 管理画面の .vue でも Tailwind のクラスを使えるように、走査対象に追加する（dev のときだけ）

@@ -123,7 +123,7 @@ const statusMessage = computed(() => {
     return `画像アップロードを使うには .env に ${status.value.missingConfig.join(", ")} を設定してください`;
   }
   if (!status.value.converterReady) {
-    return `hisa-compress（${status.value.converterUrl}）が起動していません。npm run dev:admin で起動できます`;
+    return `hisa-compress（${status.value.converterUrl}）が起動していません。npm run dev のログを確認してください（初回はイメージ作りに数分かかります）`;
   }
   return "";
 });
