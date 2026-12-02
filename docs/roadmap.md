@@ -14,7 +14,7 @@
 
 | やること | Issue | メモ |
 | --- | --- | --- |
-| 管理画面から画像を R2 に投稿できるようにする | [#18](https://github.com/WorldWideHisa/WorldWideHisa.github.io/issues/18) | 変換は hisa-compress を通す。位置情報は必ず消す |
+| 管理画面から画像を R2 に投稿できるようにする | [#18](https://github.com/WorldWideHisa/WorldWideHisa.github.io/issues/18) | 変換は hisa-compress を通す。位置情報は必ず消す。hisa-compress は `npm run dev` と一緒に起動・停止し、Docker イメージはどこにも公開しない（動作確認は hisa-compress の GitHub Actions） |
 
 ## 次やる
 
