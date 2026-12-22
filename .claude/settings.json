@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "curl -s -m 10 -X POST 'https://museknock.worldwidehisa.workers.dev/v1/hooks/custom' -H \"Authorization: Bearer $MUSEKNOCK_HOOK_TOKEN\" -H 'Content-Type: application/json' -H 'X-Event-Type: claude-code-stop' -d '{\"message\":\"Claude Codeが応答を終えた。ブログのIssueとPRを確認して\"}' >/dev/null 2>&1; exit 0",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}
