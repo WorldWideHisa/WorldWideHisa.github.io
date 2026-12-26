@@ -1,5 +1,11 @@
 <template>
-  <div class="min-h-screen flex flex-col bg-gray-50 text-gray-900">
+  <div class="min-h-screen flex flex-col bg-paper text-gray-900">
+    <header>
+      <div class="mx-auto flex max-w-[1280px] items-center justify-between px-3 py-3">
+        <NuxtLink to="/" class="text-lg font-bold transition-colors hover:text-accent">World Wide Hisa</NuxtLink>
+        <NuxtLink to="/about" class="text-sm font-bold tracking-wider transition-colors hover:text-accent">ABOUT</NuxtLink>
+      </div>
+    </header>
     <main class="flex-grow">
       <slot />
     </main>

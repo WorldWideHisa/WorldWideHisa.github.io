@@ -3,6 +3,10 @@ export default {
   content: ["pages/**/*.vue", "content/**/*.md"],
   theme: {
     extend: {
+      colors: {
+        paper: "#fbfaf7", // ページの背景（白基調）
+        accent: "#e85d1f", // アクセントのオレンジ
+      },
       fontFamily: {
         sans: ['"Zen Maru Gothic"', 'sans-serif'],
         heading: ['"Zen Maru Gothic"', 'sans-serif'],
