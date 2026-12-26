@@ -139,16 +139,18 @@ docs/
 └─ local-admin.md               ← ローカル管理画面の使い方
 
 pages/                          ← URL と 1:1 で対応する画面
-├─ index.vue                    /           トップ（最新3件）
-├─ articles.vue                 /articles   記事一覧＋検索
+├─ index.vue                    /           トップ（全記事のタイル一覧）
+├─ articles.vue                 /articles   全記事のタイル一覧＋検索
 ├─ about.vue                    /about      自己紹介
 └─ [...slug].vue                /articles/〇〇  記事本文（全記事共通）
 components/
-├─ article/ArticleList.vue      ← 記事カードの並び＋検索欄（タイトル・タグ・年＋本文）
-├─ article/ArticleListItem.vue  ← 記事カード1枚（本文検索の抜粋も表示）
-├─ article/ArticleThumbnail.vue ← サムネ（無ければ No Image）
+├─ article/ArticleList.vue      ← 正方形タイルの一覧＋検索欄（タイトル・タグ・年＋本文）
+├─ article/ArticleListItem.vue  ← タイル1枚（画像にタイトルと日付を重ねる。本文検索の抜粋も表示）
+├─ ui/TimelineScrubber.vue      ← 右端の年月ポインタ（スクロールに追随、ドラッグで移動）
 ├─ ui/ScrollToTopButton.vue     ← 右下の「上へ戻る」
-└─ utils/DateFormatter.ts       ← 日付を「2025年8月28日」形式に
+├─ utils/DateFormatter.ts       ← 日付を「2025.08.28」形式に
+└─ utils/thumbnail.ts           ← サムネの画像パスをそろえる（一覧で使う no-image もここ）
+composables/useArticleList.ts   ← 一覧用に全記事を新しい順で取得
 composables/usePagefind.ts      ← ブラウザから Pagefind を読み込んで検索する
 layouts/default.vue             ← 全ページ共通の枠（フッターのナビ）
 assets/css/tailwind.css         ← Tailwind 読み込みとフォント定義
@@ -167,17 +169,18 @@ content/articles/template/      ← 記事の見本（本番では記事リポ�
 
 ```mermaid
 flowchart LR
-  L["layouts/default.vue<br/>フッター: Home / Articles / About"]
-  L --> I["/ index.vue<br/>最新3件"]
+  L["layouts/default.vue<br/>ヘッダー: サイト名 / ABOUT<br/>フッター: Home / Articles / About"]
+  L --> I["/ index.vue<br/>全件・日付の新しい順"]
   L --> AR["/articles articles.vue<br/>全件・日付の新しい順"]
   L --> AB["/about about.vue"]
   L --> S["/articles/〇〇 [...slug].vue"]
   I --> LIST["ArticleList<br/>(検索欄は非表示)"]
   AR --> LIST2["ArticleList<br/>(検索欄あり)"]
   LIST2 --> PFC["usePagefind<br/>本文の全文検索"]
-  LIST --> ITEM["ArticleListItem"]
+  LIST --> ITEM["ArticleListItem<br/>(タイル1枚)"]
   LIST2 --> ITEM
-  ITEM --> TH["ArticleThumbnail"]
+  LIST --> TS["TimelineScrubber<br/>年月ポインタ"]
+  LIST2 --> TS
   ITEM --> DF["DateFormatter"]
   S --> CD["ContentDoc<br/>(Nuxt Content が本文を描画)"]
   S --> TOP["ScrollToTopButton"]
@@ -185,7 +188,7 @@ flowchart LR
   S --> OGP["useHead で OGP / Twitterカード"]
 ```
 
-- **記事データの取り出し** は Nuxt Content の `queryContent()` です。トップは「日付の新しい順に3件」、一覧は「全件」、記事ページは「URL に一致する1件」を取っています
+- **記事データの取り出し** は Nuxt Content の `queryContent()` です。トップと一覧は「全件を日付の新しい順」（`useArticleList`）、記事ページは「URL に一致する1件」を取っています
 - **記事一覧の検索** は2段構えです。取ってきた記事をブラウザの中でタイトル・タグ・年の文字列で絞り込み、さらに Pagefind で本文も検索して、一致した記事には一致箇所の抜粋を表示します。`npm run dev` では検索インデックスが無いので、本文検索は自動でオフになります
 - **SNS カード** は記事ページで `useHead` を使って作っています。frontmatter の `thumbnail` が `http` で始まればそのまま、`/` で始まればサイトの URL を付け、ファイル名だけなら `/images/` の下として扱い、空なら既定画像を使います
 
@@ -207,10 +210,10 @@ tags: ["タグ1", "タグ2"]
 
 | 項目 | どこで使われるか |
 | --- | --- |
-| `title` | 記事ページの見出し、一覧カード、ブラウザのタブ、SNS カードのタイトル |
+| `title` | 記事ページの見出し、一覧のタイル、ブラウザのタブ、SNS カードのタイトル |
 | `date` | 一覧の並び順（新しい順）と表示日付。文字列のまま比較しているので `YYYY-MM-DD` 形式を守ると安全 |
-| `description` | 記事上部の説明文、一覧カードの要約、meta description。空なら「〇〇についての記事です」 |
-| `thumbnail` | 一覧のサムネ画像と SNS カード画像。空なら No Image と既定 OGP 画像 |
+| `description` | 記事上部の説明文、meta description。空なら「〇〇についての記事です」 |
+| `thumbnail` | 一覧のタイル画像、記事冒頭の画像、SNS カード画像。空なら、一覧は `/images/no-image.webp`、記事冒頭は画像なし、SNS カードは既定 OGP 画像 |
 | `tags` | 記事上部の #タグ表示と、一覧の絞り込み検索 |
 
 ### ファイル名と URL の関係

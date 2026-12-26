@@ -1,10 +1,10 @@
 <template>
-  <div class="max-w-3xl mx-auto px-4 py-16">
+  <div class="max-w-3xl mx-auto px-4 py-10">
       <!-- 戻るボタン -->
       <div class="mb-8">
         <button
           @click="$router.push('/articles')"
-          class="inline-flex items-center text-gray-600 hover:text-gray-900 transition-colors duration-200 text-sm font-medium"
+          class="inline-flex items-center text-gray-600 hover:text-accent transition-colors duration-200 text-sm font-medium"
         >
           <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
@@ -21,6 +21,14 @@
       <div :data-pagefind-body="article ? '' : undefined">
         <!-- 記事のメタ情報 -->
         <div v-if="article" class="mb-12">
+          <!-- サムネイル（ある記事だけ）。切り抜かず、縦長でも本文が遠くならない高さに抑える -->
+          <img
+            v-if="thumbnailSrc"
+            :src="thumbnailSrc"
+            alt=""
+            class="mb-8 block max-h-96 max-w-full rounded-md"
+          />
+
           <!-- タイトル（左揃え） -->
           <h1 class="text-4xl font-bold mb-6">{{ article.title }}</h1>
 
@@ -30,7 +38,7 @@
           </p>
 
           <!-- 日付（左揃え）。検索結果の表示用に meta として渡し、本文の索引からは外す -->
-          <p class="text-sm text-gray-500" data-pagefind-meta="date" data-pagefind-ignore>
+          <p class="font-mono text-sm text-accent" data-pagefind-meta="date" data-pagefind-ignore>
             {{ formatDate(article.date) }}
           </p>
 
@@ -64,6 +72,7 @@
 import { useRoute } from "vue-router";
 import ScrollToTopButton from '~/components/ui/ScrollToTopButton.vue';
 import { formatDate } from '~/components/utils/DateFormatter';
+import { resolveThumbnail } from '~/components/utils/thumbnail';
 
 const route = useRoute();
 const slug = route.params.slug;
@@ -77,6 +86,8 @@ const { data: article } = await useAsyncData(`article-${slugPath}`, () =>
     .findOne()
 );
 
+const thumbnailSrc = computed(() => resolveThumbnail(article.value?.thumbnail));
+
 // SEO用のmetaタグを設定
 const siteUrl = 'https://worldwidehisa.net';
 const articleUrl = `${siteUrl}${route.path}`;
@@ -84,18 +95,9 @@ const articleUrl = `${siteUrl}${route.path}`;
 useHead(() => {
   if (!article.value) return {};
 
-  let imageUrl = `${siteUrl}/images/ogp-default.png`;
-  const hasValidThumbnail = article.value.thumbnail && article.value.thumbnail.trim() !== '';
-
-  if (hasValidThumbnail) {
-    if (article.value.thumbnail.startsWith('http://') || article.value.thumbnail.startsWith('https://')) {
-      imageUrl = article.value.thumbnail;
-    } else if (article.value.thumbnail.startsWith('/')) {
-      imageUrl = `${siteUrl}${article.value.thumbnail}`;
-    } else {
-      imageUrl = `${siteUrl}/images/${article.value.thumbnail}`;
-    }
-  }
+  // OGP の画像は絶対 URL にする。サムネイルが無ければ既定の画像を使う
+  const imagePath = thumbnailSrc.value ?? '/images/ogp-default.png';
+  const imageUrl = imagePath.startsWith('/') ? `${siteUrl}${imagePath}` : imagePath;
 
   return {
     title: article.value.title,

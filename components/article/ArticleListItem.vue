@@ -1,72 +1,53 @@
 <template>
-  <li class="flex items-start gap-4 p-4 bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow cursor-pointer"
-      @click="handleCardClick">
-    <!-- サムネイル（左側） -->
-    <ArticleThumbnail
-      :src="article.thumbnail"
-      :alt="article.title"
+  <li
+    class="relative overflow-hidden rounded-md bg-gray-300"
+    :data-year-month="formatYearMonth(article.date || '') || undefined"
+  >
+    <component
+      :is="article._path ? NuxtLink : 'div'"
       :to="article._path"
-    />
-    <!-- 記事情報（右側） -->
-    <div class="flex-grow">
-      <!-- 日付 -->
-      <p class="text-sm text-gray-500 mb-1">{{ formattedDate }}</p>
-
-      <!-- タイトル -->
-      <h3 class="font-medium mb-1">
-        <nuxt-link v-if="article._path" :to="article._path" class="hover:text-blue-600">
-          {{ article.title }}
-        </nuxt-link>
-        <span v-else>{{ article.title }}</span>
-      </h3>
-
-      <!-- 要約（descriptionがあれば表示） -->
-      <p v-if="article.description" class="text-sm text-gray-700">
-        {{ article.description }}
-      </p>
-
-      <!--
-        本文検索で一致したときの抜粋。Pagefind が本文をエスケープしたうえで
-        一致語を <mark> で囲んだ HTML なので、v-html で表示する
-      -->
-      <p
-        v-if="excerpt"
-        class="mt-2 text-sm text-gray-600 [&_mark]:bg-yellow-100 [&_mark]:text-gray-900 [&_mark]:px-0.5 [&_mark]:rounded"
-        v-html="excerpt"
+      class="group block h-full w-full focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-accent"
+    >
+      <!-- タイトルを文字で重ねているので、画像の alt は空にする（読み上げの重複を防ぐ） -->
+      <img
+        :src="resolveThumbnail(article.thumbnail) ?? NO_IMAGE_SRC"
+        alt=""
+        :loading="featured ? 'eager' : 'lazy'"
+        decoding="async"
+        class="h-full w-full object-cover transition-opacity duration-200 group-hover:opacity-90"
       />
-    </div>
+      <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-2.5 pb-2 pt-16 text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.7)] md:px-3 md:pb-3">
+        <h2 class="line-clamp-3 text-sm font-bold leading-snug md:text-base md:leading-snug">
+          {{ article.title }}
+        </h2>
+        <!--
+          本文検索で一致したときの抜粋。Pagefind が本文をエスケープしたうえで
+          一致語を <mark> で囲んだ HTML なので、v-html で表示する
+        -->
+        <p
+          v-if="excerpt"
+          class="mt-1 line-clamp-2 text-xs [&_mark]:bg-transparent [&_mark]:font-bold [&_mark]:text-orange-300"
+          v-html="excerpt"
+        />
+        <p v-if="article.date" class="mt-1 font-mono text-[11px] leading-none md:text-xs md:leading-none">
+          {{ formatDate(article.date) }}
+        </p>
+      </div>
+    </component>
   </li>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import { formatDate } from '../utils/DateFormatter';
-import ArticleThumbnail from './ArticleThumbnail.vue';
+import { NuxtLink } from '#components';
+import type { ArticleSummary } from '~/composables/useArticleList';
+import { formatDate, formatYearMonth } from '../utils/DateFormatter';
+import { NO_IMAGE_SRC, resolveThumbnail } from '../utils/thumbnail';
 
-interface Article {
-  _path?: string;
-  title: string;
-  date?: string;
-  description?: string;
-  thumbnail?: string;
-  [key: string]: any; // その他のプロパティを許容
-}
-
-const props = defineProps<{
-  article: Article;
+defineProps<{
+  article: ArticleSummary;
+  /** 最新記事（横 2 列分）のタイルかどうか */
+  featured?: boolean;
   /** 本文検索で一致したときの抜粋（HTML） */
   excerpt?: string;
 }>();
-
-// 日付のフォーマット
-const formattedDate = computed(() => {
-  return formatDate(props.article.date || '');
-});
-
-// カードクリック時の処理
-const handleCardClick = () => {
-  if (props.article._path) {
-    navigateTo(props.article._path);
-  }
-};
 </script>

@@ -1,15 +1,14 @@
 <template>
-  <div>
-    <div class="flex justify-between items-center mb-6">
-      <h2 class="text-2xl font-bold">{{ title }}</h2>
-
-      <!-- 検索入力欄（showSearch=falseの場合は非表示） -->
-      <div class="relative" v-if="showSearch">
+  <div class="mx-auto max-w-[1280px] p-1.5">
+    <!-- 検索入力欄（showSearch=falseの場合は非表示） -->
+    <div v-if="showSearch" class="mb-1.5 flex justify-end">
+      <div class="relative w-full md:w-64">
         <input
-          type="text"
+          type="search"
           v-model="searchQuery"
           placeholder="キーワードで検索..."
-          class="pl-8 pr-4 py-1 text-sm border rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
+          aria-label="記事をキーワードで検索"
+          class="w-full rounded-md border border-gray-300 bg-white py-1.5 pl-8 pr-3 text-base focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent md:text-sm"
         />
         <!-- 虫眼鏡アイコン -->
         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 absolute left-2 top-1/2 transform -translate-y-1/2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -18,61 +17,46 @@
       </div>
     </div>
 
-    <ul class="space-y-6">
-      <ArticleListItem
-        v-for="(article, index) in filteredArticles"
-        :key="article._path || index"
-        :article="article"
-        :excerpt="excerptFor(article)"
-      />
-    </ul>
+    <div class="tile-container">
+      <ul ref="tileGrid" class="tile-grid">
+        <!-- 最新記事だけ横 2 列分に広げる（検索で絞り込んでいる間は全部同じ大きさ） -->
+        <ArticleListItem
+          v-for="(article, index) in filteredArticles"
+          :key="article._path || index"
+          :article="article"
+          :featured="index === 0 && !trimmedQuery"
+          :class="{ 'col-span-2': index === 0 && !trimmedQuery }"
+          :excerpt="excerptFor(article)"
+        />
+      </ul>
+    </div>
 
     <!-- 検索しても1件も無いとき（本文検索の結果待ちの間は出さない） -->
     <p
       v-if="trimmedQuery && filteredArticles.length === 0 && !isBodySearching"
-      class="text-sm text-gray-600"
+      class="px-1 py-4 text-sm text-gray-600"
     >
       「{{ trimmedQuery }}」に一致する記事は見つかりませんでした。
     </p>
-    <div v-if="showMoreLink" class="text-center mt-8">
-      <nuxt-link
-        :to="moreLink"
-        class="inline-flex items-center text-gray-600 hover:text-gray-900 border-b border-gray-300 hover:border-gray-600 transition-colors pb-1"
-      >
-        {{ moreLinkText }}
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-        </svg>
-      </nuxt-link>
-    </div>
+
+    <TimelineScrubber :target="tileGrid" />
   </div>
 </template>
 
 <script setup lang="ts">
 import ArticleListItem from './ArticleListItem.vue';
+import TimelineScrubber from '../ui/TimelineScrubber.vue';
+import type { ArticleSummary } from '~/composables/useArticleList';
 import { ref, computed, watch } from 'vue';
 
-interface Article {
-  _path?: string;
-  title: string;
-  date?: string;
-  description?: string;
-  thumbnail?: string;
-  tags?: string[];
-  [key: string]: any; // その他のプロパティを許容
-}
-
-// デフォルト値の設定
 const props = withDefaults(defineProps<{
-  title: string;
-  articles: Article[];
-  showMoreLink?: boolean;
-  moreLink?: string;
-  moreLinkText?: string;
+  articles: ArticleSummary[];
   showSearch?: boolean;
 }>(), {
   showSearch: true
 });
+
+const tileGrid = ref<HTMLElement | null>(null);
 
 // 検索関連
 const searchQuery = ref('');
@@ -125,7 +109,7 @@ watch(trimmedQuery, async (term) => {
 });
 
 // 本文検索で一致した記事には、一致箇所の抜粋を表示する
-const excerptFor = (article: Article): string | undefined =>
+const excerptFor = (article: ArticleSummary): string | undefined =>
   article._path ? bodyMatches.value?.get(article._path) : undefined;
 
 // キーワードでフィルタリングされた記事（タイトル、タグ、年、本文で検索）
@@ -154,3 +138,28 @@ const filteredArticles = computed(() => {
   });
 });
 </script>
+
+<style scoped>
+/*
+ * タイルを正方形にするため、1 行の高さを 1 列の幅と同じ値にする。
+ * 100cqw は .tile-container の幅。最新記事は横 2 列分でも高さは 1 行分のままになる。
+ */
+.tile-container {
+  container-type: inline-size;
+}
+
+.tile-grid {
+  --columns: 2;
+  --gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  grid-auto-rows: calc((100cqw - var(--gap) * (var(--columns) - 1)) / var(--columns));
+  gap: var(--gap);
+}
+
+@media (min-width: 768px) {
+  .tile-grid {
+    --columns: 4;
+  }
+}
+</style>
