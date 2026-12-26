@@ -27,6 +27,7 @@
     "@nuxtjs/tailwindcss": "^6.13.1",
     "@tailwindcss/typography": "^0.5.16",
     "http-server": "^14.1.1",
+    "libheif-js": "^1.23.7",
     "pagefind": "^1.6.0"
   }
 }

@@ -27,7 +27,7 @@
         type="button"
         class="px-2 py-1 rounded border border-gray-300 bg-white hover:bg-gray-100 disabled:opacity-50"
         :class="{ 'bg-gray-200': libraryOpen }"
-        :disabled="!configReady"
+        :disabled="!ready"
         :aria-expanded="libraryOpen"
         @click="toggleLibrary"
       >
@@ -120,6 +120,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from "vue";
+import { convertImage } from "../image/convert";
 
 const props = defineProps<{
   file: string;
@@ -134,7 +135,6 @@ interface UploadResult {
   width: number;
   height: number;
   size: number;
-  originalSize: number;
 }
 interface UploadItem {
   id: number;
@@ -157,26 +157,16 @@ interface LibraryImage {
 
 const items = ref<UploadItem[]>([]);
 const fileInput = ref<HTMLInputElement | null>(null);
-const status = ref<{
-  missingConfig: string[];
-  converterReady: boolean;
-  converterUrl: string;
-} | null>(null);
+const status = ref<{ missingConfig: string[] } | null>(null);
 let nextId = 1;
 
-const configReady = computed(
-  () => status.value !== null && status.value.missingConfig.length === 0,
-);
 const ready = computed(
-  () => configReady.value && !!status.value?.converterReady,
+  () => status.value !== null && status.value.missingConfig.length === 0,
 );
 const statusMessage = computed(() => {
   if (!status.value) return "";
   if (status.value.missingConfig.length > 0) {
     return `画像アップロードを使うには .env に ${status.value.missingConfig.join(", ")} を設定してください`;
-  }
-  if (!status.value.converterReady) {
-    return `hisa-compress（${status.value.converterUrl}）が起動していません。npm run dev のログを確認してください（初回はイメージ作りに数分かかります）`;
   }
   return "";
 });
@@ -240,15 +230,17 @@ async function upload(item: UploadItem, image: File) {
       statusMessage.value || "画像アップロードの準備ができていません";
     return;
   }
-  const form = new FormData();
-  form.append("image", image, item.name);
-  form.append("file", props.file);
   try {
-    item.result = await $fetch<UploadResult>("/api/_admin/images", {
-      method: "POST",
-      headers: { "x-local-admin": "1" },
-      body: form,
-    });
+    // 元の画像はブラウザの外に出さず、変換した WebP だけを送る
+    const { blob, width, height } = await convertImage(image);
+    const form = new FormData();
+    form.append("image", blob, "image.webp");
+    form.append("file", props.file);
+    const saved = await $fetch<{ key: string; url: string; size: number }>(
+      "/api/_admin/images",
+      { method: "POST", headers: { "x-local-admin": "1" }, body: form },
+    );
+    item.result = { ...saved, width, height };
     item.state = "done";
     // 一覧を開いていれば、新しい画像も一覧に出す
     if (libraryOpen.value) loadLibrary();
@@ -322,7 +314,6 @@ async function pick(image: LibraryImage) {
         width: 0,
         height: 0,
         size: image.size,
-        originalSize: image.size,
       },
     });
   }

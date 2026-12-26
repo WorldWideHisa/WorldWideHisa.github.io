@@ -5,7 +5,6 @@ import {
   readMultipartFormData,
 } from "h3";
 import {
-  getConverterUrl,
   getImageUploadConfig,
   imagePrefixForArticle,
   publicUrlForKey,
@@ -13,8 +12,10 @@ import {
 import { type S3Config, listObjects, objectExists, putObject } from "./_s3";
 import { assertLocalRequest, resolveArticlePath } from "./_shared";
 
-const MAX_UPLOAD_BYTES = 30 * 1024 * 1024; // iPhone の写真でも十分な上限
-const ACCEPTED = /\.(png|jpe?g|webp|heic|heif)$/i;
+// 変換後の WebP（幅 1600px 以下）の上限。ふつうは数百 KB なので、これを超えたら何かおかしい
+const MAX_WEBP_BYTES = 10 * 1024 * 1024;
+// 画像以外（multipart の区切りや記事名）の分の余裕
+const MAX_REQUEST_BYTES = MAX_WEBP_BYTES + 64 * 1024;
 // ファイル名は毎回新しいので、ブラウザや Cloudflare に 1 年間キャッシュしてもらう
 const CACHE_CONTROL = "public, max-age=31536000, immutable";
 
@@ -22,7 +23,6 @@ const CACHE_CONTROL = "public, max-age=31536000, immutable";
  * 連番の決定〜アップロードを 1 枚ずつ順番に行うための鎖。
  * 複数枚を同時にドロップすると、何もしなければ同じ番号を取り合って
  * 後から保存した画像で上書きしてしまうため、この部分だけは並べて実行しない。
- * （変換は時間がかかるので、そちらは同時に進めてよい）
  */
 let saveQueue: Promise<unknown> = Promise.resolve();
 function runInOrder<T>(task: () => Promise<T>): Promise<T> {
@@ -32,8 +32,8 @@ function runInOrder<T>(task: () => Promise<T>): Promise<T> {
 }
 
 /**
- * 画像を受け取り、hisa-compress で変換してから R2 にアップロードする。
- *   1. hisa-compress の /api/convert で、向き補正・位置情報の削除・幅 1600px の WebP 化
+ * ブラウザで変換済みの WebP（runtime/image/convert.ts）を受け取り、R2 にアップロードする。
+ *   1. 本当に WebP か、大きすぎないか、位置情報などのメタ情報が残っていないかを確かめる
  *   2. 記事ごとのフォルダ（articles/<記事>/）で次の連番を決める
  *   3. 同じ名前が無いことを確かめてからアップロード（上書きしない）
  */
@@ -42,49 +42,39 @@ export default defineEventHandler(async (event) => {
   const config = getImageUploadConfig();
 
   const length = Number(getRequestHeader(event, "content-length") ?? 0);
-  if (length > MAX_UPLOAD_BYTES) {
-    throw createError({
-      statusCode: 413,
-      statusMessage: "画像が大きすぎます（30MB まで）",
-    });
-  }
+  if (length > MAX_REQUEST_BYTES) throw tooLarge();
 
   const parts = (await readMultipartFormData(event)) ?? [];
-  const image = parts.find((p) => p.name === "image" && p.filename);
+  const image = parts.find((p) => p.name === "image");
   const articleField = parts.find((p) => p.name === "file");
-  if (!image?.filename || !ACCEPTED.test(image.filename)) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: "PNG / JPEG / WebP / HEIC の画像を選んでください",
-    });
+
+  // 1. 受け取ったものの確認
+  if (!image) {
+    throw createError({ statusCode: 400, statusMessage: "image is required" });
   }
+  if (image.data.byteLength > MAX_WEBP_BYTES) throw tooLarge();
+  assertCleanWebp(image.data);
   const { relative: articleFile } = resolveArticlePath(
     articleField?.data.toString("utf8"),
   );
 
-  // 1. 変換（hisa-compress）
-  const converted = await convert(image.data, image.filename);
-
   // 2〜3 は 1 枚ずつ順番に行う（同時に同じ番号を使わないように）
   const prefix = imagePrefixForArticle(articleFile);
   const key = await runInOrder(() =>
-    saveWithNextNumber(config.s3, prefix, converted),
+    saveWithNextNumber(config.s3, prefix, image.data),
   );
 
   return {
     key,
     url: publicUrlForKey(config.publicBaseUrl, key),
-    width: converted.width,
-    height: converted.height,
-    size: converted.data.byteLength,
-    originalSize: image.data.byteLength,
+    size: image.data.byteLength,
   };
 });
 
 async function saveWithNextNumber(
   s3: S3Config,
   prefix: string,
-  converted: Awaited<ReturnType<typeof convert>>,
+  webp: Uint8Array,
 ) {
   // 2. 連番を決める（一覧の取得は Class A 操作 1 回）
   const existing = await listObjects(s3, prefix);
@@ -97,7 +87,7 @@ async function saveWithNextNumber(
   // 3. 念のため存在確認をしてからアップロード（上書き防止）
   let key = "";
   for (let i = 0; i < 5; i++, next++) {
-    const candidate = `${prefix}${String(next).padStart(2, "0")}.${converted.extension}`;
+    const candidate = `${prefix}${String(next).padStart(2, "0")}.webp`;
     if (!(await objectExists(s3, candidate))) {
       key = candidate;
       break;
@@ -109,52 +99,51 @@ async function saveWithNextNumber(
       statusMessage: "空いているファイル名が見つかりませんでした",
     });
   }
-  await putObject(
-    s3,
-    key,
-    converted.data,
-    converted.contentType,
-    CACHE_CONTROL,
-  );
+  await putObject(s3, key, webp, "image/webp", CACHE_CONTROL);
   return key;
 }
 
-async function convert(data: Buffer, filename: string) {
-  const form = new FormData();
-  form.append("image", new Blob([new Uint8Array(data)]), filename);
-  form.append("format", "webp");
-  form.append("maxWidth", "1600");
-  form.append("quality", "80");
+function tooLarge() {
+  return createError({
+    statusCode: 413,
+    statusMessage: "変換後の画像が大きすぎます（10MB まで）",
+  });
+}
 
-  let res: Response;
-  try {
-    res = await fetch(`${getConverterUrl()}/api/convert`, {
-      method: "POST",
-      body: form,
-      signal: AbortSignal.timeout(120_000),
+/**
+ * WebP として正しい形か、メタ情報が入っていないかを確かめる。
+ * WebP は「RIFF + 全体の長さ + WEBP」の後に、「4 文字の名前 + 長さ + 中身」のかたまりが並ぶ形をしている。
+ */
+function assertCleanWebp(data: Buffer) {
+  const invalid = () =>
+    createError({
+      statusCode: 400,
+      statusMessage: "WebP に変換された画像ではないため、保存しませんでした",
     });
-  } catch {
-    throw createError({
-      statusCode: 503,
-      statusMessage:
-        "hisa-compress に接続できません。npm run dev のログを確認してください",
-    });
+  if (
+    data.byteLength < 20 ||
+    data.toString("latin1", 0, 4) !== "RIFF" ||
+    data.toString("latin1", 8, 12) !== "WEBP" ||
+    data.readUInt32LE(4) + 8 !== data.byteLength
+  ) {
+    throw invalid();
   }
-  if (!res.ok) {
-    const body = (await res.json().catch(() => ({}))) as {
-      message?: string;
-      error?: string;
-    };
-    throw createError({
-      statusCode: 502,
-      statusMessage: `画像の変換に失敗しました: ${body.error ?? body.message ?? res.status}`,
-    });
+
+  let hasImage = false;
+  let offset = 12;
+  while (offset + 8 <= data.byteLength) {
+    const name = data.toString("latin1", offset, offset + 4);
+    if (name === "EXIF" || name === "XMP ") {
+      throw createError({
+        statusCode: 400,
+        statusMessage:
+          "画像に位置情報などのメタ情報が残っているため、保存しませんでした",
+      });
+    }
+    if (name === "VP8 " || name === "VP8L") hasImage = true;
+    // 中身の長さが奇数のときは、1 バイトの詰め物が入る
+    const size = data.readUInt32LE(offset + 4);
+    offset += 8 + size + (size % 2);
   }
-  return {
-    data: new Uint8Array(await res.arrayBuffer()),
-    contentType: res.headers.get("content-type") ?? "image/webp",
-    extension: res.headers.get("x-image-extension") ?? "webp",
-    width: Number(res.headers.get("x-image-width") ?? 0),
-    height: Number(res.headers.get("x-image-height") ?? 0),
-  };
+  if (!hasImage || offset !== data.byteLength) throw invalid();
 }
