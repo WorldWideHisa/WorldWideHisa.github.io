@@ -50,13 +50,6 @@ export function getImageUploadConfig(): ImageUploadConfig {
   };
 }
 
-export function getConverterUrl() {
-  return (process.env.HISA_COMPRESS_URL || "http://localhost:8000").replace(
-    /\/+$/,
-    "",
-  );
-}
-
 /** 記事ファイル（例: 2025/nuxt-tips.md）から、画像を置くフォルダ（例: articles/2025/nuxt-tips/）を決める */
 export function imagePrefixForArticle(articleFile: string) {
   return `articles/${articleFile.replace(/\.md$/, "")}/`;
