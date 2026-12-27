@@ -6,6 +6,7 @@ export default {
       colors: {
         paper: "#fbfaf7", // ページの背景（白基調）
         accent: "#e85d1f", // アクセントのオレンジ
+        ink: "#1d1d1b", // フッターの背景（墨黒）
       },
       fontFamily: {
         sans: ['"M PLUS Rounded 1c"', 'sans-serif'],

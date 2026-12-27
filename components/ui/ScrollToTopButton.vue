@@ -10,7 +10,7 @@
     <button
       v-if="showButton"
       @click="scrollToTop"
-      class="fixed bottom-8 right-8 bg-white hover:bg-gray-50 text-gray-700 hover:text-gray-900 p-4 rounded-full shadow-md hover:shadow-lg border border-gray-200 transition-all duration-200 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-gray-300 z-50"
+      class="fixed bottom-24 right-8 bg-white hover:bg-gray-50 text-gray-700 hover:text-gray-900 p-4 rounded-full shadow-md hover:shadow-lg border border-gray-200 transition-all duration-200 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-gray-300 z-50"
       aria-label="ページトップに戻る"
     >
       <!-- シンプルな上矢印アイコン -->

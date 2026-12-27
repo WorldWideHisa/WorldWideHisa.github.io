@@ -4,12 +4,18 @@
     <main class="flex-grow">
       <slot />
     </main>
-    <footer class="bg-gray-700 py-3 border-t border-gray-200">
-      <nav class="flex justify-center space-x-8">
-        <NuxtLink to="/" class="text-gray-300 hover:text-white">Home</NuxtLink>
-        <NuxtLink to="/about" class="text-gray-300 hover:text-white">About</NuxtLink>
-      </nav>
-      <p class="text-center text-sm text-gray-500 mt-3">©2025 World Wide Hisa</p>
+    <footer class="border-t-[3px] border-accent bg-ink">
+      <!-- 右の余白 (pr-8) は、画面右端 24px にある年月ポインタの操作領域に About が隠れないようにするため -->
+      <div class="mx-auto max-w-[1280px] py-4 pl-3 pr-8">
+        <div class="flex items-center justify-between">
+          <p class="font-bold text-white">World Wide Hisa</p>
+          <nav class="flex gap-6 text-[#cfccc2]">
+            <NuxtLink to="/" class="transition-colors hover:text-white">Home</NuxtLink>
+            <NuxtLink to="/about" class="transition-colors hover:text-white">About</NuxtLink>
+          </nav>
+        </div>
+        <p class="mt-3 font-mono text-xs text-[#8a877c]">© 2026 WORLD WIDE HISA</p>
+      </div>
     </footer>
   </div>
 </template>
