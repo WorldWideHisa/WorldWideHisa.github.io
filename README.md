@@ -49,7 +49,7 @@ npm run generate && npx http-server .output/public
 ### 全文検索（Pagefind）
 - ビルド後の HTML を Pagefind が読み、検索インデックスを `.output/public/pagefind/` に出力します（設定は `pagefind.yml`）
 - 索引の対象は記事ページの `data-pagefind-body` を付けた範囲（タイトル・説明・タグ・本文）だけです
-- 記事一覧（`/articles`）の検索バーから使います。タイトル・タグ・年での絞り込みに加えて、本文に一致する記事も表示します（`components/article/ArticleList.vue` と `composables/usePagefind.ts`）
+- ヘッダーの検索アイコンを押すと検索欄が開き、トップのタイルが絞り込まれます。タイトル・タグ・年での絞り込みに加えて、本文に一致する記事も表示します（`components/ui/SiteHeader.vue`、`components/article/ArticleList.vue`、`composables/usePagefind.ts`）
 - 検索はブラウザ内で完結し、サーバーは不要です。インデックスが無いときはタイトル・タグ・年の絞り込みだけで動きます
 
 ## フォントについて

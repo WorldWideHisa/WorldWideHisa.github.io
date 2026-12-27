@@ -139,20 +139,21 @@ docs/
 └─ local-admin.md               ← ローカル管理画面の使い方
 
 pages/                          ← URL と 1:1 で対応する画面
-├─ index.vue                    /           トップ（全記事のタイル一覧）
-├─ articles.vue                 /articles   全記事のタイル一覧＋検索
+├─ index.vue                    /           トップ（全記事のタイル一覧＋検索）。/articles はここへ転送
 ├─ about.vue                    /about      自己紹介
 └─ [...slug].vue                /articles/〇〇  記事本文（全記事共通）
 components/
-├─ article/ArticleList.vue      ← 正方形タイルの一覧＋検索欄（タイトル・タグ・年＋本文）
+├─ article/ArticleList.vue      ← 正方形タイルの一覧と、検索での絞り込み（タイトル・タグ・年＋本文）
 ├─ article/ArticleListItem.vue  ← タイル1枚（画像にタイトルと日付を重ねる。本文検索の抜粋も表示）
+├─ ui/SiteHeader.vue            ← 全ページ共通のヘッダー（サイト名・検索・ABOUT）
 ├─ ui/TimelineScrubber.vue      ← 右端の年月ポインタ（スクロールに追随、ドラッグで移動）
 ├─ ui/ScrollToTopButton.vue     ← 右下の「上へ戻る」
 ├─ utils/DateFormatter.ts       ← 日付を「2025.08.28」形式に
 └─ utils/thumbnail.ts           ← サムネの画像パスをそろえる（一覧で使う no-image もここ）
 composables/useArticleList.ts   ← 一覧用に全記事を新しい順で取得
+composables/useArticleSearch.ts ← 検索欄の開閉と入力中のキーワード（ヘッダーと一覧で共有）
 composables/usePagefind.ts      ← ブラウザから Pagefind を読み込んで検索する
-layouts/default.vue             ← 全ページ共通の枠（フッターのナビ）
+layouts/default.vue             ← 全ページ共通の枠（ヘッダーとフッターのナビ）
 assets/css/tailwind.css         ← Tailwind 読み込みとフォント定義
 modules/local-admin/            ← npm run dev のときだけ動く管理画面（/_admin）
 server/api/__sitemap__/urls.ts  ← サイトマップ用 URL を返す API（下の「気になる点」参照）
@@ -169,18 +170,14 @@ content/articles/template/      ← 記事の見本（本番では記事リポ�
 
 ```mermaid
 flowchart LR
-  L["layouts/default.vue<br/>ヘッダー: サイト名 / ABOUT<br/>フッター: Home / Articles / About"]
+  L["layouts/default.vue<br/>ヘッダー: サイト名 / 検索 / ABOUT<br/>フッター: Home / About"]
   L --> I["/ index.vue<br/>全件・日付の新しい順"]
-  L --> AR["/articles articles.vue<br/>全件・日付の新しい順"]
   L --> AB["/about about.vue"]
   L --> S["/articles/〇〇 [...slug].vue"]
-  I --> LIST["ArticleList<br/>(検索欄は非表示)"]
-  AR --> LIST2["ArticleList<br/>(検索欄あり)"]
-  LIST2 --> PFC["usePagefind<br/>本文の全文検索"]
+  I --> LIST["ArticleList<br/>(検索で絞り込み)"]
+  LIST --> PFC["usePagefind<br/>本文の全文検索"]
   LIST --> ITEM["ArticleListItem<br/>(タイル1枚)"]
-  LIST2 --> ITEM
   LIST --> TS["TimelineScrubber<br/>年月ポインタ"]
-  LIST2 --> TS
   ITEM --> DF["DateFormatter"]
   S --> CD["ContentDoc<br/>(Nuxt Content が本文を描画)"]
   S --> TOP["ScrollToTopButton"]
@@ -188,8 +185,8 @@ flowchart LR
   S --> OGP["useHead で OGP / Twitterカード"]
 ```
 
-- **記事データの取り出し** は Nuxt Content の `queryContent()` です。トップと一覧は「全件を日付の新しい順」（`useArticleList`）、記事ページは「URL に一致する1件」を取っています
-- **記事一覧の検索** は2段構えです。取ってきた記事をブラウザの中でタイトル・タグ・年の文字列で絞り込み、さらに Pagefind で本文も検索して、一致した記事には一致箇所の抜粋を表示します。`npm run dev` では検索インデックスが無いので、本文検索は自動でオフになります
+- **記事データの取り出し** は Nuxt Content の `queryContent()` です。トップは「全件を日付の新しい順」（`useArticleList`）、記事ページは「URL に一致する1件」を取っています
+- **検索** はヘッダーの検索アイコンから使います。トップ以外で押すとトップへ移動して検索欄が開きます。絞り込みは2段構えです。取ってきた記事をブラウザの中でタイトル・タグ・年の文字列で絞り込み、さらに Pagefind で本文も検索して、一致した記事には一致箇所の抜粋を表示します。`npm run dev` では検索インデックスが無いので、本文検索は自動でオフになります
 - **SNS カード** は記事ページで `useHead` を使って作っています。frontmatter の `thumbnail` が `http` で始まればそのまま、`/` で始まればサイトの URL を付け、ファイル名だけなら `/images/` の下として扱い、空なら既定画像を使います
 
 ## 記事の書き方

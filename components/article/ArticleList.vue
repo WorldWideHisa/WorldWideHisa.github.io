@@ -1,22 +1,5 @@
 <template>
   <div class="mx-auto max-w-[1280px] p-1.5">
-    <!-- 検索入力欄（showSearch=falseの場合は非表示） -->
-    <div v-if="showSearch" class="mb-1.5 flex justify-end">
-      <div class="relative w-full md:w-64">
-        <input
-          type="search"
-          v-model="searchQuery"
-          placeholder="キーワードで検索..."
-          aria-label="記事をキーワードで検索"
-          class="w-full rounded-md border border-gray-300 bg-white py-1.5 pl-8 pr-3 text-base focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent md:text-sm"
-        />
-        <!-- 虫眼鏡アイコン -->
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 absolute left-2 top-1/2 transform -translate-y-1/2 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-        </svg>
-      </div>
-    </div>
-
     <div class="tile-container">
       <ul ref="tileGrid" class="tile-grid">
         <!-- 最新記事だけ横 2 列分に広げる（検索で絞り込んでいる間は全部同じ大きさ） -->
@@ -47,19 +30,16 @@
 import ArticleListItem from './ArticleListItem.vue';
 import TimelineScrubber from '../ui/TimelineScrubber.vue';
 import type { ArticleSummary } from '~/composables/useArticleList';
-import { ref, computed, watch } from 'vue';
+import { ref, computed, onUnmounted, watch } from 'vue';
 
-const props = withDefaults(defineProps<{
+const props = defineProps<{
   articles: ArticleSummary[];
-  showSearch?: boolean;
-}>(), {
-  showSearch: true
-});
+}>();
 
 const tileGrid = ref<HTMLElement | null>(null);
 
-// 検索関連
-const searchQuery = ref('');
+// 検索関連（入力欄はヘッダーの SiteHeader にある）
+const { query: searchQuery, close: closeSearch } = useArticleSearch();
 const trimmedQuery = computed(() => searchQuery.value.trim());
 
 /*
@@ -86,7 +66,7 @@ const bodyMatches = computed(() =>
 );
 
 watch(trimmedQuery, async (term) => {
-  if (!term || !props.showSearch || !isPagefindAvailable) {
+  if (!term || !isPagefindAvailable) {
     bodySearchingTerm.value = '';
     return;
   }
@@ -114,11 +94,11 @@ const excerptFor = (article: ArticleSummary): string | undefined =>
 
 // キーワードでフィルタリングされた記事（タイトル、タグ、年、本文で検索）
 const filteredArticles = computed(() => {
-  if (!searchQuery.value) {
+  if (!trimmedQuery.value) {
     return props.articles;
   }
 
-  const query = searchQuery.value.toLowerCase();
+  const query = trimmedQuery.value.toLowerCase();
 
   return props.articles.filter(article => {
     // タイトル検索
@@ -137,6 +117,9 @@ const filteredArticles = computed(() => {
     return titleMatch || tagMatch || yearMatch || bodyMatch;
   });
 });
+
+// 一覧から離れたら検索を終える（次にトップを開いたときは全記事を表示する）
+onUnmounted(closeSearch);
 </script>
 
 <style scoped>
