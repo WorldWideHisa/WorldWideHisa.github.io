@@ -145,7 +145,7 @@ pages/                          ← URL と 1:1 で対応する画面
 components/
 ├─ article/ArticleList.vue      ← 正方形タイルの一覧と、検索での絞り込み（タイトル・タグ・年＋本文）
 ├─ article/ArticleListItem.vue  ← タイル1枚（画像にタイトルと日付を重ねる。本文検索の抜粋も表示）
-├─ ui/SiteHeader.vue            ← 全ページ共通のヘッダー（サイト名・検索・ABOUT）
+├─ ui/SiteHeader.vue            ← 全ページ共通のヘッダー（サイト名・検索）
 ├─ ui/TimelineScrubber.vue      ← 右端の年月ポインタ（スクロールに追随、ドラッグで移動）
 ├─ ui/ScrollToTopButton.vue     ← 右下の「上へ戻る」
 ├─ utils/DateFormatter.ts       ← 日付を「2025.08.28」形式に
@@ -169,7 +169,7 @@ content/articles/template/      ← 記事の見本（本番では記事リポ�
 
 ```mermaid
 flowchart LR
-  L["layouts/default.vue<br/>ヘッダー: サイト名 / 検索 / ABOUT<br/>フッター: Home / About"]
+  L["layouts/default.vue<br/>ヘッダー: サイト名 / 検索<br/>フッター: Home / About"]
   L --> I["/ index.vue<br/>全件・日付の新しい順"]
   L --> AB["/about about.vue"]
   L --> S["/articles/〇〇 [...slug].vue"]

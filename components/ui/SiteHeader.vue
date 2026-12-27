@@ -2,23 +2,20 @@
   <header>
     <div class="mx-auto flex max-w-[1280px] items-center justify-between px-3 py-3">
       <NuxtLink to="/" class="text-lg font-bold transition-colors hover:text-accent">World Wide Hisa</NuxtLink>
-      <div class="flex items-center gap-2">
-        <!-- 押しやすいよう 40px 四方にし、-my-2 でヘッダーの高さは変えない -->
-        <button
-          ref="toggleButton"
-          type="button"
-          class="-my-2 flex h-10 w-10 items-center justify-center transition-colors hover:text-accent"
-          :aria-label="isSearchVisible ? '検索を閉じる' : '記事を検索'"
-          :aria-expanded="isSearchVisible"
-          @click="toggleSearch"
-        >
-          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path v-if="isSearchVisible" d="M6 6l12 12M18 6L6 18" />
-            <path v-else d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-        </button>
-        <NuxtLink to="/about" class="text-sm font-bold tracking-wider transition-colors hover:text-accent">ABOUT</NuxtLink>
-      </div>
+      <!-- 押しやすいよう 40px 四方にし、-my-2 でヘッダーの高さは変えない -->
+      <button
+        ref="toggleButton"
+        type="button"
+        class="-my-2 flex h-10 w-10 items-center justify-center transition-colors hover:text-accent"
+        :aria-label="isSearchVisible ? '検索を閉じる' : '記事を検索'"
+        :aria-expanded="isSearchVisible"
+        @click="toggleSearch"
+      >
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path v-if="isSearchVisible" d="M6 6l12 12M18 6L6 18" />
+          <path v-else d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+      </button>
     </div>
 
     <!-- 右の余白 (pr-8) は、すぐ下から始まる年月ポインタの操作領域（画面右端 24px）の手前で入力欄を終えるため -->
