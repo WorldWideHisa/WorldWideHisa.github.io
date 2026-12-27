@@ -151,11 +151,10 @@ components/
 └─ utils/DateFormatter.ts       ← 日付を「2025年8月28日」形式に
 composables/usePagefind.ts      ← ブラウザから Pagefind を読み込んで検索する
 layouts/default.vue             ← 全ページ共通の枠（フッターのナビ）
-assets/css/tailwind.css         ← Tailwind 読み込みとフォント定義
+assets/css/tailwind.css         ← Tailwind 読み込みとフォント指定（配信は Google Fonts。nuxt.config.ts で読み込み）
 modules/local-admin/            ← npm run dev のときだけ動く管理画面（/_admin）
 server/api/__sitemap__/urls.ts  ← サイトマップ用 URL を返す API（下の「気になる点」参照）
 public/                         ← そのまま配信されるファイル
-├─ fonts/Zen_Maru_Gothic/       フォント5ウェイト（ttf）
 ├─ icons/, favicon.ico          ファビコン類
 ├─ images/ogp-default.png       SNS カードの既定画像
 ├─ robots.txt                   クローラ向け（sitemap の場所）

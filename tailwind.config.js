@@ -4,27 +4,27 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Zen Maru Gothic"', 'sans-serif'],
-        heading: ['"Zen Maru Gothic"', 'sans-serif'],
+        sans: ['"M PLUS Rounded 1c"', 'sans-serif'],
+        heading: ['"M PLUS Rounded 1c"', 'sans-serif'],
       },
       typography: {
         DEFAULT: {
           css: {
-            fontFamily: '"Zen Maru Gothic", sans-serif',
+            fontFamily: '"M PLUS Rounded 1c", sans-serif',
             h1: {
-              fontFamily: '"Zen Maru Gothic", sans-serif',
+              fontFamily: '"M PLUS Rounded 1c", sans-serif',
               fontWeight: '700',
             },
             h2: {
-              fontFamily: '"Zen Maru Gothic", sans-serif',
+              fontFamily: '"M PLUS Rounded 1c", sans-serif',
               fontWeight: '700',
             },
             h3: {
-              fontFamily: '"Zen Maru Gothic", sans-serif',
+              fontFamily: '"M PLUS Rounded 1c", sans-serif',
               fontWeight: '500',
             },
             h4: {
-              fontFamily: '"Zen Maru Gothic", sans-serif',
+              fontFamily: '"M PLUS Rounded 1c", sans-serif',
               fontWeight: '500',
             },
           }

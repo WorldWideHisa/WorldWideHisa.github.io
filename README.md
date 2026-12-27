@@ -54,8 +54,9 @@ npm run generate && npx http-server .output/public
 
 ## フォントについて
 
-このプロジェクトでは「Zen Maru Gothic（ZEN丸ゴシック）」フォントを使用しています。
+このプロジェクトでは「M PLUS Rounded 1c」フォントを使用しています。
+フォントファイルはリポジトリに置かず、Google Fonts から読み込みます（ウェイトは 400 / 500 / 700。設定は `nuxt.config.ts` の `app.head.link`）。
 このフォントは[SIL Open Font License (OFL) 1.1](https://scripts.sil.org/OFL)の下で提供されています。
 
-- デザイン: Yoshimichi Ohira
-- 提供: 株式会社ゼンフォント / Google Fonts
+- デザイン: Coji Morishita / M+ Fonts Project
+- 提供: [Google Fonts](https://fonts.google.com/specimen/M+PLUS+Rounded+1c)
