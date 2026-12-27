@@ -1,14 +1,15 @@
 <template>
-  <div class="mx-auto max-w-[1280px] p-1.5">
+  <!-- 上の余白はヘッダーとの間隔。スマホは控えめ（32px）、PC は広め（56px） -->
+  <div class="mx-auto max-w-[1280px] px-1.5 pb-1.5 pt-8 md:pt-14">
     <div class="tile-container">
       <ul ref="tileGrid" class="tile-grid">
-        <!-- 最新記事だけ横 2 列分に広げる（検索で絞り込んでいる間は全部同じ大きさ） -->
+        <!-- 最新記事だけ 1 行まるごと（スマホは 2 列分、PC は 4 列分）に広げる（検索で絞り込んでいる間は全部同じ大きさ） -->
         <ArticleListItem
           v-for="(article, index) in filteredArticles"
           :key="article._path || index"
           :article="article"
           :featured="index === 0 && !trimmedQuery"
-          :class="{ 'col-span-2': index === 0 && !trimmedQuery }"
+          :class="{ 'col-span-full': index === 0 && !trimmedQuery }"
           :excerpt="excerptFor(article)"
         />
       </ul>
@@ -125,7 +126,7 @@ onUnmounted(closeSearch);
 <style scoped>
 /*
  * タイルを正方形にするため、1 行の高さを 1 列の幅と同じ値にする。
- * 100cqw は .tile-container の幅。最新記事は横 2 列分でも高さは 1 行分のままになる。
+ * 100cqw は .tile-container の幅。最新記事は 1 行まるごと使っても高さは 1 行分のままになる。
  */
 .tile-container {
   container-type: inline-size;
