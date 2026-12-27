@@ -153,7 +153,7 @@ components/
 composables/useArticleList.ts   ← 一覧用に全記事を新しい順で取得
 composables/useArticleSearch.ts ← 検索欄の開閉と入力中のキーワード（ヘッダーと一覧で共有）
 composables/usePagefind.ts      ← ブラウザから Pagefind を読み込んで検索する
-layouts/default.vue             ← 全ページ共通の枠（ヘッダーとフッターのナビ）
+layouts/default.vue             ← 全ページ共通の枠（フッターのナビ）
 assets/css/tailwind.css         ← Tailwind 読み込みとフォント定義
 modules/local-admin/            ← npm run dev のときだけ動く管理画面（/_admin）
 server/api/__sitemap__/urls.ts  ← サイトマップ用 URL を返す API（下の「気になる点」参照）
