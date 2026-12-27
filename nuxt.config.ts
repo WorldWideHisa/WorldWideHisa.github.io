@@ -20,9 +20,15 @@ const getContentRoutes = (): string[] => {
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
+  // 以前の記事一覧ページ。トップと同じ内容になったので、トップへ転送する
+  routeRules: {
+    "/articles": { redirect: { to: "/", statusCode: 301 } },
+  },
+
   nitro: {
     prerender: {
-      routes: getContentRoutes(),
+      // /articles はどこからもリンクされていないので、転送用の HTML を作るよう明示する
+      routes: ["/articles", ...getContentRoutes()],
     },
     logLevel: "debug",
   },
