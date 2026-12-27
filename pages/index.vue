@@ -1,7 +1,7 @@
 <template>
   <div>
     <h1 class="sr-only">World Wide Hisa</h1>
-    <ArticleList :articles="articles" :show-search="false" />
+    <ArticleList :articles="articles" />
   </div>
 </template>
 

@@ -3,7 +3,7 @@
       <!-- 戻るボタン -->
       <div class="mb-8">
         <button
-          @click="$router.push('/articles')"
+          @click="$router.push('/')"
           class="inline-flex items-center text-gray-600 hover:text-accent transition-colors duration-200 text-sm font-medium"
         >
           <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
