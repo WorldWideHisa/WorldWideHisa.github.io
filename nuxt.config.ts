@@ -68,19 +68,6 @@ export default defineNuxtConfig({
           href: "/icons/apple-touch-icon.png",
         },
         { rel: "manifest", href: "/icons/site.webmanifest" },
-        // フォント（Noto Sans JP）。Google Fonts が文字の範囲ごとに分割して配信し、
-        // ブラウザはページで使う文字を含むファイルだけを読み込む。
-        // preconnect は、CSS とフォント本体の配信元へ先に接続しておくための指定。
-        { rel: "preconnect", href: "https://fonts.googleapis.com" },
-        {
-          rel: "preconnect",
-          href: "https://fonts.gstatic.com",
-          crossorigin: "anonymous",
-        },
-        {
-          rel: "stylesheet",
-          href: "https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap",
-        },
       ],
       meta: [
         { name: "theme-color", content: "#ffffff" },

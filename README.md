@@ -54,9 +54,7 @@ npm run generate && npx http-server .output/public
 
 ## フォントについて
 
-このプロジェクトでは「Noto Sans JP」フォントを使用しています。
-フォントファイルはリポジトリに置かず、Google Fonts から読み込みます（ウェイトは 400 / 500 / 700。設定は `nuxt.config.ts` の `app.head.link`）。
-このフォントは[SIL Open Font License (OFL) 1.1](https://scripts.sil.org/OFL)の下で提供されています。
+このプロジェクトでは、端末に入っている標準フォント（システムフォント）を使用しています。
+Web フォントは使っていないため、フォントの読み込みは発生しません。見た目は端末によって変わります（Mac / iPhone はヒラギノ系、Windows は游ゴシック系など）。
 
-- デザイン: Google（Noto フォントプロジェクト）
-- 提供: [Google Fonts](https://fonts.google.com/specimen/Noto+Sans+JP)
+フォントの候補は `tailwind.config.js` の `systemFonts` と `assets/css/tailwind.css` の `html` で設定しています（変えるときは両方を揃えてください）。
