@@ -20,7 +20,7 @@
 | リポジトリ | 本体はこの公開リポ、記事は非公開リポ `wwh-blog-content` |
 | 公開先 | GitHub Actions → GitHub Pages（`worldwidehisa.net`） |
 | 検索 | Pagefind（ビルド時に索引を作り、ブラウザで検索） |
-| 見た目 | Tailwind CSS 3 + Typography、フォントは Noto Sans JP |
+| 見た目 | Tailwind CSS 3 + Typography、フォントはシステムフォント（Web フォント不使用） |
 | 計測 | Google Tag Manager（GA4 は GTM 側で設定） |
 
 ## 全体の地図
@@ -154,7 +154,7 @@ composables/useArticleList.ts   ← 一覧用に全記事を新しい順で取�
 composables/useArticleSearch.ts ← 検索欄の開閉と入力中のキーワード（ヘッダーと一覧で共有）
 composables/usePagefind.ts      ← ブラウザから Pagefind を読み込んで検索する
 layouts/default.vue             ← 全ページ共通の枠（フッターのナビ）
-assets/css/tailwind.css         ← Tailwind 読み込みとフォント指定（配信は Google Fonts。nuxt.config.ts で読み込み）
+assets/css/tailwind.css         ← Tailwind 読み込みとフォント指定（システムフォント。tailwind.config.js の systemFonts と揃える）
 modules/local-admin/            ← npm run dev のときだけ動く管理画面（/_admin）
 server/api/__sitemap__/urls.ts  ← サイトマップ用 URL を返す API（下の「気になる点」参照）
 public/                         ← そのまま配信されるファイル
