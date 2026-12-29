@@ -2,10 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
-/* フォント（M PLUS Rounded 1c）は Google Fonts から読み込む。読み込みの設定は nuxt.config.ts の app.head.link */
+/* フォント（Noto Sans JP）は Google Fonts から読み込む。読み込みの設定は nuxt.config.ts の app.head.link */
 @layer base {
   html {
     overflow-y: scroll; /* スクロールバーを常に表示 */
-    font-family: 'M PLUS Rounded 1c', sans-serif;
+    font-family: 'Noto Sans JP', sans-serif;
   }
 }
