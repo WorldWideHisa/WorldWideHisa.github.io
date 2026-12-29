@@ -1,6 +1,9 @@
 <template>
-  <!-- 上の余白はヘッダーとの間隔。スマホは控えめ（32px）、PC は広め（56px） -->
-  <div class="mx-auto max-w-[1280px] px-1.5 pb-1.5 pt-8 md:pt-14">
+  <!--
+    左右と下の余白は、カード間の余白（下の --gap: 12px / 24px）と揃える。
+    上の余白はヘッダーとの間隔。スマホは控えめ（32px）、PC は広め（56px）
+  -->
+  <div class="mx-auto max-w-[1280px] px-3 pb-3 pt-8 md:px-6 md:pb-6 md:pt-14">
     <div class="tile-container">
       <ul ref="tileGrid" class="tile-grid">
         <!-- 最新記事だけ 2 列分に広げ、その行はそこで終わらせる（検索で絞り込んでいる間は全部同じ大きさ） -->
