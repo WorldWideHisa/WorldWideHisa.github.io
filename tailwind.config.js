@@ -11,6 +11,16 @@ const systemFonts = [
   'sans-serif',
 ];
 
+// 記事本文の見出しの大きさと上の余白。本文が 16px（スマホ）でも 18px（PC）でも同じ値にする。
+// 余白は標準だと文字の大きさに比例して狭くなるので、px で固定して階層が分かるようにする。
+// h1 は記事タイトル（記事ページと管理画面のプレビューの text-[26px]）と揃える
+const headingSizes = {
+  h1: { fontSize: '26px', lineHeight: '1.375' },
+  h2: { fontSize: '20px', marginTop: '56px' },
+  h3: { fontSize: '17px', marginTop: '40px' },
+  h4: { fontSize: '16px', marginTop: '32px' },
+};
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ["pages/**/*.vue", "content/**/*.md"],
@@ -37,23 +47,31 @@ export default {
               letterSpacing: 'normal',
             },
             h1: {
+              ...headingSizes.h1,
               fontFamily: systemFonts.join(', '),
               fontWeight: '700',
             },
             h2: {
+              ...headingSizes.h2,
               fontFamily: systemFonts.join(', '),
               fontWeight: '700',
             },
             h3: {
+              ...headingSizes.h3,
               fontFamily: systemFonts.join(', '),
               fontWeight: '500',
             },
             h4: {
+              ...headingSizes.h4,
               fontFamily: systemFonts.join(', '),
               fontWeight: '500',
             },
           }
-        }
+        },
+        // sm 以上の画面で使う prose-lg にも同じ値を入れる（入れないと標準の大きさに戻る）
+        lg: {
+          css: headingSizes,
+        },
       }
     },
   },
