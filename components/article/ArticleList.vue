@@ -3,13 +3,13 @@
   <div class="mx-auto max-w-[1280px] px-1.5 pb-1.5 pt-8 md:pt-14">
     <div class="tile-container">
       <ul ref="tileGrid" class="tile-grid">
-        <!-- 最新記事だけ 1 行まるごと（スマホは 2 列分、PC は 4 列分）に広げる（検索で絞り込んでいる間は全部同じ大きさ） -->
+        <!-- 最新記事だけ 2 列分に広げ、その行はそこで終わらせる（検索で絞り込んでいる間は全部同じ大きさ） -->
         <ArticleListItem
           v-for="(article, index) in filteredArticles"
           :key="article._path || index"
           :article="article"
           :featured="index === 0 && !trimmedQuery"
-          :class="{ 'col-span-full': index === 0 && !trimmedQuery }"
+          :class="{ 'latest-tile': index === 0 && !trimmedQuery }"
           :excerpt="excerptFor(article)"
         />
       </ul>
@@ -126,7 +126,7 @@ onUnmounted(closeSearch);
 <style scoped>
 /*
  * タイルを正方形にするため、1 行の高さを 1 列の幅と同じ値にする。
- * 100cqw は .tile-container の幅。最新記事は 1 行まるごと使っても高さは 1 行分のままになる。
+ * 100cqw は .tile-container の幅。最新記事は 2 列分の幅になっても高さは 1 行分のままになる。
  */
 .tile-container {
   container-type: inline-size;
@@ -134,7 +134,7 @@ onUnmounted(closeSearch);
 
 .tile-grid {
   --columns: 2;
-  --gap: 6px;
+  --gap: 12px;
   display: grid;
   grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
   grid-auto-rows: calc((100cqw - var(--gap) * (var(--columns) - 1)) / var(--columns));
@@ -144,6 +144,17 @@ onUnmounted(closeSearch);
 @media (min-width: 768px) {
   .tile-grid {
     --columns: 4;
+    --gap: 24px;
   }
+}
+
+/* 最新記事は 2 列分。スマホは 2 列なので 1 行まるごと、PC は 4 列なので左半分になる */
+.latest-tile {
+  grid-column: 1 / span 2;
+}
+
+/* 2 件目は必ず次の行の先頭から始める（PC で最新記事の右側を空けておくため） */
+.latest-tile + * {
+  grid-column-start: 1;
 }
 </style>

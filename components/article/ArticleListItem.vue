@@ -45,7 +45,7 @@ import { NO_IMAGE_SRC, resolveThumbnail } from '../utils/thumbnail';
 
 defineProps<{
   article: ArticleSummary;
-  /** 最新記事（1 行まるごと）のタイルかどうか */
+  /** 最新記事（2 列分の幅）のタイルかどうか */
   featured?: boolean;
   /** 本文検索で一致したときの抜粋（HTML） */
   excerpt?: string;
