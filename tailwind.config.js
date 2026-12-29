@@ -8,13 +8,13 @@ export default {
         accent: "#e85d1f", // アクセントのオレンジ
       },
       fontFamily: {
-        sans: ['"M PLUS Rounded 1c"', 'sans-serif'],
-        heading: ['"M PLUS Rounded 1c"', 'sans-serif'],
+        sans: ['"Noto Sans JP"', 'sans-serif'],
+        heading: ['"Noto Sans JP"', 'sans-serif'],
       },
       typography: {
         DEFAULT: {
           css: {
-            fontFamily: '"M PLUS Rounded 1c", sans-serif',
+            fontFamily: '"Noto Sans JP", sans-serif',
             // 本文は細い線が途切れて見えないよう、少し太く・字間を広めにする
             // （文字の大きさは、記事ページで付けている prose-lg の 18px）
             fontWeight: '500',
@@ -24,19 +24,19 @@ export default {
               letterSpacing: 'normal',
             },
             h1: {
-              fontFamily: '"M PLUS Rounded 1c", sans-serif',
+              fontFamily: '"Noto Sans JP", sans-serif',
               fontWeight: '700',
             },
             h2: {
-              fontFamily: '"M PLUS Rounded 1c", sans-serif',
+              fontFamily: '"Noto Sans JP", sans-serif',
               fontWeight: '700',
             },
             h3: {
-              fontFamily: '"M PLUS Rounded 1c", sans-serif',
+              fontFamily: '"Noto Sans JP", sans-serif',
               fontWeight: '500',
             },
             h4: {
-              fontFamily: '"M PLUS Rounded 1c", sans-serif',
+              fontFamily: '"Noto Sans JP", sans-serif',
               fontWeight: '500',
             },
           }

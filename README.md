@@ -54,9 +54,9 @@ npm run generate && npx http-server .output/public
 
 ## フォントについて
 
-このプロジェクトでは「M PLUS Rounded 1c」フォントを使用しています。
+このプロジェクトでは「Noto Sans JP」フォントを使用しています。
 フォントファイルはリポジトリに置かず、Google Fonts から読み込みます（ウェイトは 400 / 500 / 700。設定は `nuxt.config.ts` の `app.head.link`）。
 このフォントは[SIL Open Font License (OFL) 1.1](https://scripts.sil.org/OFL)の下で提供されています。
 
-- デザイン: Coji Morishita / M+ Fonts Project
-- 提供: [Google Fonts](https://fonts.google.com/specimen/M+PLUS+Rounded+1c)
+- デザイン: Google（Noto フォントプロジェクト）
+- 提供: [Google Fonts](https://fonts.google.com/specimen/Noto+Sans+JP)

@@ -20,7 +20,7 @@
 | リポジトリ | 本体はこの公開リポ、記事は非公開リポ `wwh-blog-content` |
 | 公開先 | GitHub Actions → GitHub Pages（`worldwidehisa.net`） |
 | 検索 | Pagefind（ビルド時に索引を作り、ブラウザで検索） |
-| 見た目 | Tailwind CSS 3 + Typography、フォントは Zen 丸ゴシック |
+| 見た目 | Tailwind CSS 3 + Typography、フォントは Noto Sans JP |
 | 計測 | Google Tag Manager（GA4 は GTM 側で設定） |
 
 ## 全体の地図
