@@ -6,7 +6,6 @@ import {
   defineNuxtModule,
   extendPages,
 } from "@nuxt/kit";
-import { setupConverter } from "./converter";
 
 /**
  * ローカル管理画面（記事一覧・エディタ・ライブプレビュー）
@@ -98,8 +97,13 @@ export default defineNuxtModule({
       },
     });
 
-    // 画像の変換に使う hisa-compress（Docker）を、開発サーバーと一緒に起動・停止する
-    setupConverter(nuxt);
+    // HEIC の読み込みに使う libheif は、まとめ直さず配布されている形のままブラウザに渡す。
+    // 何もしないと、最初に HEIC を入れたときに Vite が依存をまとめ直してページを再読み込みし、
+    // 書きかけの記事が消えてしまう。
+    addVitePlugin({
+      name: "local-admin:serve-libheif-as-is",
+      config: () => ({ optimizeDeps: { exclude: ["libheif-js"] } }),
+    });
 
     // 起動したら管理画面の URL を表示する
     nuxt.hook("listen", (_server, listener) => {

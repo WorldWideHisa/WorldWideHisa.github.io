@@ -53,7 +53,7 @@
 ```text
 画像をドロップ
    ▼
-hisa-compress（Docker）で変換 … 向きを直す・位置情報などのメタ情報を消す・幅 1600px 以下の WebP にする
+ブラウザの中で変換 … 向きを直す・位置情報などのメタ情報を消す・幅 1600px 以下の WebP にする
    ▼
 Cloudflare R2 にアップロード … https://images.worldwidehisa.net/articles/<記事のファイル名>/01.webp
    ▼
@@ -62,19 +62,10 @@ Cloudflare R2 にアップロード … https://images.worldwidehisa.net/article
 
 ### 準備（最初の 1 回だけ）
 
-1. hisa-compress のリポジトリを、ブログのリポジトリの**隣に** clone する（Docker イメージは `npm run dev` が自動で作ります）
-
-   ```text
-   ~/dev/
-   ├── worldwidehisa.github.io/   ← ブログ
-   ├── wwh-blog-content/          ← 記事
-   └── hisa-compress/             ← 画像の変換ツール
-   ```
-
-2. Cloudflare のダッシュボードで R2 の API トークンを作る
+1. Cloudflare のダッシュボードで R2 の API トークンを作る
    - 「R2 → API トークンを管理 → API トークンを作成」
    - 権限は **オブジェクトの読み取りと書き込み**、対象は **画像のバケットだけ** に絞る（管理者権限のトークンは使わない）
-3. `.env` に書く（`.env.example` に同じ項目があります。`.env` は Git に入りません）
+2. `.env` に書く（`.env.example` に同じ項目があります。`.env` は Git に入りません）
 
    ```bash
    R2_ACCOUNT_ID=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
@@ -84,34 +75,16 @@ Cloudflare R2 にアップロード … https://images.worldwidehisa.net/article
    R2_PUBLIC_URL=https://images.worldwidehisa.net
    ```
 
-### 起動と停止
+### 変換のしくみ
 
-```bash
-npm run dev
-```
+変換は管理画面を開いているブラウザの中だけで行います。別のツールを入れたり起動したりする必要はありません。
 
-これだけで、記事の編集画面と一緒に hisa-compress（Docker）も起動します。止めるときは `Ctrl+C` で、hisa-compress のコンテナも一緒に止まって消えます。
-
-| 状況 | 動き |
-| --- | --- |
-| いつも | ブログの隣の `hisa-compress/` から `docker build` して最新のソースに合わせる（変更が無ければ数秒。**初回だけ数分**） |
-| 起動 | `docker run --rm --init --memory 1g -p 127.0.0.1:8000:8000 hisa-compress`（このパソコンからだけ使える。メモリは 1GB まで） |
-| `npm run dev` を止めた（`Ctrl+C`・ターミナルを閉じた） | 自分で起動したコンテナを消す |
-| 強制終了などでコンテナが残っていた | 次の `npm run dev` がそれを使い、止めるときに消す |
-| 手で起動していた hisa-compress がある | それを使う。止めるときも触らない |
-| Docker が動いていない | 案内を出して、記事の編集だけできる状態で起動 |
-
-- 開発サーバーの起動は待たせません。イメージを作っているあいだも記事は書けます（画像の欄に「起動していません」と出ているあいだは、ターミナルのログを見てください）
-- **WSL2 に Docker CE を入れている場合**: WSL を立ち上げ直したあとは Docker が止まっていることがあります。`npm run dev` のログに案内が出たら `sudo service docker start` を実行してから、もう一度 `npm run dev` してください
-- コンテナを止めるのは、WSL2 が使ったメモリを Windows になかなか返さない癖への対策でもあります
-
-設定（`.env`、どれも書かなくて構いません）
-
-| 名前 | 既定 | 意味 |
-| --- | --- | --- |
-| `HISA_COMPRESS_URL` | `http://localhost:8000` | hisa-compress の URL。ポートを変えるとき |
-| `HISA_COMPRESS_DIR` | `../hisa-compress` | hisa-compress のリポジトリの場所 |
-| `HISA_COMPRESS_AUTOSTART` | （自動で起動する） | `false` にすると、`npm run dev` で hisa-compress を起動しない |
+- 元の画像はブラウザの外に出ません。R2 に置かれるのは変換後の WebP だけです
+- 画像を一度「色の並び」に戻してから WebP として書き出し直すので、位置情報や撮影日時などのメタ情報は残りません。念のため開発サーバー側でも、WebP であること・メタ情報が無いこと・10MB 以下であることを確かめてから R2 に置きます
+- 幅が 1600px を超える画像だけ縮小します（小さい画像は拡大しません）。画質は 80%、透明な部分はそのまま残ります
+- HEIC は Chrome などがそのままでは読めないので、[libheif-js](https://github.com/catdad-experiments/libheif-js)（LGPL-3.0）で読み込みます。約 2MB あるので、HEIC を入れたときだけ読み込みます。公開サイトには含まれません
+- 複数枚を入れたときは、メモリを使いすぎないよう 1 枚ずつ順番に変換します。失敗した画像があっても、残りの変換は続きます
+- **Chrome / Edge / Firefox で開いてください**。Safari は WebP の書き出しに対応していないので、変換しようとするとエラーが出ます
 
 ### この記事の画像を再利用する
 
@@ -135,22 +108,21 @@ npm run dev
 - **削除機能は付けない**: 間違えて消す事故を防ぐため。消したいときは Cloudflare のダッシュボードから消します
 - **長いキャッシュ**: `Cache-Control: public, max-age=31536000, immutable` を付けます。URL ごとに中身が変わらない前提なので、ブラウザや CDN が 1 年キャッシュできます
 - **無料枠の消費**: 1 枚アップロードするごとに、一覧の取得 1 回と書き込み 1 回（Class A 操作。無料枠は月 100 万回）、存在確認 1 回（Class B 操作。無料枠は月 1,000 万回）を使います。個人ブログの使い方なら無料枠を超えることはまずありません
-- **鍵はブラウザに渡さない**: R2 の鍵は開発サーバー（Node.js）の中だけで使います。ブラウザは開発サーバーに画像を送るだけです
+- **鍵はブラウザに渡さない**: R2 の鍵は開発サーバー（Node.js）の中だけで使います。ブラウザは開発サーバーに変換後の画像を送るだけです
 - アップロードできるのは PNG / JPEG / WebP / HEIC / HEIF の 30MB までです
 
 ## しくみ
 
 ```
 ブラウザ（/_admin）
-   │  入力中の Markdown を送る
+   │  入力中の Markdown と、ブラウザの中で変換した画像を送る
    ▼
 Nuxt の開発サーバー（localhost:3000）
    ├─ /api/_admin/preview … Nuxt Content と同じ変換（本番ビルドと同じ処理）で記事データにして返す
    ├─ /api/_admin/article … 記事リポジトリの articles/*.md の読み込み・保存・新規作成
    ├─ /api/_admin/articles … 記事一覧
-   └─ /api/_admin/images … 画像を hisa-compress で変換して R2 にアップロード（POST）・記事の画像の一覧（GET）
+   └─ /api/_admin/images … ブラウザで変換済みの WebP を確かめて R2 にアップロード（POST）・記事の画像の一覧（GET）
           │
-          ├─▶ hisa-compress（localhost:8000、Docker）
           └─▶ Cloudflare R2（S3 互換 API）
 ```
 
