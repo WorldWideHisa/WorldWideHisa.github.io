@@ -30,7 +30,7 @@
           />
 
           <!-- タイトル（左揃え） -->
-          <h1 class="text-4xl font-bold mb-6">{{ article.title }}</h1>
+          <h1 class="text-[26px] leading-snug font-bold mb-6">{{ article.title }}</h1>
 
           <!-- 説明文（左揃え） -->
           <p v-if="article.description" class="text-lg text-gray-700 mb-4">
@@ -58,7 +58,7 @@
         </div>
 
         <!-- 記事本文 -->
-        <article class="prose sm:prose-lg max-w-none prose-h1:text-3xl prose-h1:font-semibold prose-h2:text-2xl prose-h2:font-semibold prose-h3:text-xl prose-h3:font-semibold prose-h4:text-lg prose-h4:font-semibold prose-a:break-words prose-a:break-all">
+        <article class="prose sm:prose-lg max-w-none prose-h1:font-semibold prose-h2:font-semibold prose-h3:font-semibold prose-h4:font-semibold prose-a:break-words prose-a:break-all">
           <ContentDoc :path="`/${slugPath}`" />
         </article>
       </div>
