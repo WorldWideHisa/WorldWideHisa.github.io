@@ -21,12 +21,12 @@
       <div :data-pagefind-body="article ? '' : undefined">
         <!-- 記事のメタ情報 -->
         <div v-if="article" class="mb-12">
-          <!-- サムネイル（ある記事だけ）。切り抜かず、縦長でも本文が遠くならない高さに抑える -->
+          <!-- サムネイル（ある記事だけ）。元の比率に関わらず、中央を 16:9 の横長に切り抜いて全幅で見せる -->
           <img
             v-if="thumbnailSrc"
             :src="thumbnailSrc"
             alt=""
-            class="mb-8 block max-h-96 max-w-full rounded-md"
+            class="mb-8 block aspect-video w-full rounded-md object-cover"
           />
 
           <!-- タイトル（左揃え） -->
