@@ -29,7 +29,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: WorldWideHisa/wwh-blog-content
-          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          token: ${{ secrets.CONTENT_READ_TOKEN }}
           path: ./content
           clean: true
 
